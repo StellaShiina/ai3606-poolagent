@@ -193,6 +193,158 @@ class NewAgentPro(Agent):
         print("NewAgentPro (MCTS + 安全检查 + 完整候选生成) 已初始化。")
     
     # ===================== 基础工具函数（与 BasicAgentPro 一致）=====================
+    def _evaluate_next_shot_quality(self, shot, my_targets, table):
+        """评估下一杆的进攻质量 (Dense Reward)
+        
+        参数：
+            shot: 模拟后的 System 对象（包含白球最终位置）
+            my_targets: 我的目标球列表
+        
+        返回：
+            float: 额外奖励分数 (0.0 ~ 50.0)
+        """
+        cue_ball = shot.balls.get('cue')
+        if not cue_ball or cue_ball.state.s == 4:
+            return 0.0
+            
+        cue_pos = np.array(cue_ball.state.rvw[0], dtype=float)
+        R = self.ball_radius
+        
+        # 找出剩下的目标球
+        remaining_targets = [bid for bid in my_targets if bid in shot.balls and shot.balls[bid].state.s != 4]
+        if not remaining_targets:
+            # 如果清台了，这是最好的结果
+            return 50.0
+            
+        best_quality = 0.0
+        
+        for tid in remaining_targets:
+            target_ball = shot.balls[tid]
+            target_pos = np.array(target_ball.state.rvw[0], dtype=float)
+            
+            # 1. 距离评估
+            dist_cue_target = np.linalg.norm(target_pos - cue_pos)
+            
+            # 2. 角度评估 (Ghost Ball 切角)
+            for pocket in table.pockets.values():
+                pocket_pos = np.array(pocket.center, dtype=float)
+                
+                # 目标球到袋口
+                vec_t_p = pocket_pos - target_pos
+                dist_t_p = np.linalg.norm(vec_t_p)
+                if dist_t_p < 1e-6: continue
+                dir_t_p = vec_t_p / dist_t_p
+                
+                # Ghost Ball 位置
+                ghost_pos = target_pos - (2 * R) * dir_t_p
+                
+                # 白球到 Ghost Ball
+                vec_c_g = ghost_pos - cue_pos
+                dist_c_g = np.linalg.norm(vec_c_g)
+                if dist_c_g < 1e-6: continue
+                dir_c_g = vec_c_g / dist_c_g
+                
+                # 切角计算
+                cut_angle_rad = math.acos(np.clip(np.dot(dir_c_g[:2], dir_t_p[:2]), -1.0, 1.0))
+                cut_angle_deg = math.degrees(cut_angle_rad)
+                
+                if cut_angle_deg > 75.0:
+                    continue
+                
+                # 3. 阻挡评估 (简化版，只检查白球到 Ghost Ball)
+                is_blocked = False
+                for other_bid, other_ball in shot.balls.items():
+                    if other_bid in ['cue', tid] or other_ball.state.s == 4:
+                        continue
+                    if self._is_blocking_path(cue_pos, ghost_pos, other_ball.state.rvw[0], 2.0 * R):
+                        is_blocked = True
+                        break
+                
+                if is_blocked:
+                    continue
+                
+                # 综合打分
+                # 角度分: 0度最优(20分)，75度最差(0分)
+                angle_score = max(0, 20 * (1 - cut_angle_deg / 75.0))
+                
+                # 距离分: 距离越近越好，假设 1.5m 以外衰减
+                dist_score = max(0, 20 * (1 - min(dist_c_g, 1.5) / 1.5))
+                
+                # 袋口距离分: 目标球离袋口越近越容易
+                pocket_dist_score = max(0, 10 * (1 - min(dist_t_p, 1.0) / 1.0))
+                
+                quality = angle_score + dist_score + pocket_dist_score
+                if quality > best_quality:
+                    best_quality = quality
+        
+        return best_quality
+
+    def _refine_action(self, best_action, balls, table, my_targets, iterations=20):
+        """动作微调 (Action Refinement)
+        
+        在 MCTS 选出最佳动作后，在局部进行随机搜索，试图找到更好的参数。
+        """
+        if best_action is None:
+            return best_action
+            
+        best_score = -float('inf')
+        refined_action = best_action.copy()
+        
+        # 初始评估
+        last_state = {bid: copy.deepcopy(ball) for bid, ball in balls.items()}
+        
+        # 定义局部搜索范围
+        search_std = {
+            'V0': 0.2, 'phi': 0.5, 'theta': 1.0, 'a': 0.05, 'b': 0.05
+        }
+        
+        for i in range(iterations + 1):
+            # 第0次评估原动作
+            if i == 0:
+                current_action = best_action
+            else:
+                current_action = best_action.copy()
+                current_action['V0'] = np.clip(current_action['V0'] + np.random.normal(0, search_std['V0']), 0.5, 8.0)
+                current_action['phi'] = (current_action['phi'] + np.random.normal(0, search_std['phi'])) % 360
+                current_action['a'] = np.clip(current_action['a'] + np.random.normal(0, search_std['a']), -0.5, 0.5)
+                current_action['b'] = np.clip(current_action['b'] + np.random.normal(0, search_std['b']), -0.5, 0.5)
+            
+            # 模拟评估 (不带噪声，因为我们是在寻找"理论最优"参数来对抗执行噪声)
+            # 或者带小噪声多次评估取平均？为了速度，这里只做一次确定性评估
+            sim_balls = {bid: copy.deepcopy(ball) for bid, ball in balls.items()}
+            sim_table = copy.deepcopy(table)
+            cue = pt.Cue(cue_ball_id="cue")
+            shot = pt.System(table=sim_table, balls=sim_balls, cue=cue)
+            
+            try:
+                cue.set_state(
+                    V0=current_action['V0'], 
+                    phi=current_action['phi'], 
+                    theta=current_action.get('theta', 0), 
+                    a=current_action['a'], 
+                    b=current_action['b']
+                )
+                pt.simulate(shot, inplace=True)
+                
+                # 评分
+                raw_reward = analyze_shot_for_reward(shot, last_state, my_targets)
+                
+                # 加入走位评分
+                if raw_reward > 0: # 只有有效击球才考虑走位
+                     position_score = self._evaluate_next_shot_quality(shot, my_targets, table)
+                     total_score = raw_reward + position_score
+                else:
+                    total_score = raw_reward
+                
+                if total_score > best_score:
+                    best_score = total_score
+                    refined_action = current_action
+            except:
+                continue
+                
+        return refined_action
+
+
     def _calc_angle_degrees(self, v):
         angle = math.degrees(math.atan2(v[1], v[0]))
         return angle % 360
@@ -684,9 +836,128 @@ class NewAgentPro(Agent):
         
         return priors
     
+    def _generate_kick_shot_candidates(self, balls, my_targets, table, max_candidates=5):
+        """生成解球（Kick Shot）候选动作
+        
+        原理：利用镜像点计算撞库路径，解决被斯诺克（无直球路径）的情况。
+        目标：优先保证击中目标球（避免 No Hit 犯规），其次考虑进球。
+        """
+        candidates = []
+        if 'cue' not in balls:
+            return []
+            
+        cue_ball = balls['cue']
+        cue_pos = np.array(cue_ball.state.rvw[0], dtype=float)
+        
+        # 获取桌面尺寸
+        table_w = table.w
+        table_l = table.l
+        
+        target_ids = [bid for bid in my_targets if bid in balls and balls[bid].state.s != 4]
+        if not target_ids:
+            target_ids = ['8']
+            
+        # 针对每个目标球，尝试 4 个库边的解球
+        for tid in target_ids:
+            if tid not in balls: continue
+            target_pos = np.array(balls[tid].state.rvw[0], dtype=float)
+            
+            # 4个镜像点 (上, 下, 左, 右)
+            # 这里的镜像点是针对"目标球"的
+            mirrors = [
+                (np.array([target_pos[0], 2*table_l - target_pos[1], 0]), "top"),    # 上库
+                (np.array([target_pos[0], -target_pos[1], 0]), "bottom"),           # 下库
+                (np.array([-target_pos[0], target_pos[1], 0]), "left"),             # 左库
+                (np.array([2*table_w - target_pos[0], target_pos[1], 0]), "right")  # 右库
+            ]
+            
+            for mirror_pos, cushion_name in mirrors:
+                # 计算白球到镜像点的向量
+                vec_cue_to_mirror = mirror_pos - cue_pos
+                dist = np.linalg.norm(vec_cue_to_mirror)
+                if dist < 1e-6: continue
+                
+                # 击球方向
+                phi_rad = math.atan2(vec_cue_to_mirror[1], vec_cue_to_mirror[0])
+                phi_deg = math.degrees(phi_rad) % 360
+                
+                # 简单的几何过滤：确保方向大致正确
+                # 例如打上库，phi 应该在 0-180 之间
+                if cushion_name == "top" and not (0 <= phi_deg <= 180): continue
+                if cushion_name == "bottom" and not (180 <= phi_deg <= 360): continue
+                # 注意：pooltool 的坐标系可能需要确认，但通常 0 度是 x 轴正向
+                
+                # 检查路径上是否有明显阻挡（只检查白球到库边这一段）
+                # 计算撞库点 P
+                # 简单的线段求交点比较复杂，这里利用 "如果路径上有球阻挡，_is_blocking_path 会检测到"
+                # 但我们需要对 "镜像点" 做检测，这比较 trick
+                # 这里先不做复杂检测，依赖 MCTS 的 simulation 过滤
+                
+                candidates.append({
+                    'V0': min(4.0 + dist * 0.5, 7.5), # 解球通常需要稍大力度
+                    'phi': phi_deg,
+                    'theta': 0,
+                    'a': 0, 
+                    'b': 0,
+                    'type': 'kick'
+                })
+        
+        random.shuffle(candidates)
+        return candidates[:max_candidates]
+
+    def _generate_safety_candidates(self, balls, my_targets, table, max_candidates=5):
+        """生成防守（Safety）候选动作
+        
+        策略：薄切球，控制力度，让白球停在安全位置（如贴库）。
+        """
+        candidates = []
+        if 'cue' not in balls:
+            return []
+            
+        cue_pos = np.array(balls['cue'].state.rvw[0], dtype=float)
+        R = self.ball_radius
+        
+        target_ids = [bid for bid in my_targets if bid in balls and balls[bid].state.s != 4]
+        if not target_ids: target_ids = ['8']
+        
+        for tid in target_ids:
+            if tid not in balls: continue
+            target_pos = np.array(balls[tid].state.rvw[0], dtype=float)
+            vec_c_t = target_pos - cue_pos
+            dist = np.linalg.norm(vec_c_t)
+            if dist < 1e-6: continue
+            
+            angle_c_t = math.degrees(math.atan2(vec_c_t[1], vec_c_t[0]))
+            
+            # 薄切球：瞄准目标球的边缘
+            # 偏移角度 approx = arcsin(2R / dist)
+            try:
+                # 0.95 系数：瞄准球边缘稍微靠里一点，确保能碰到球
+                offset_angle = math.degrees(math.asin(min(1.0, (2 * R * 0.95) / dist)))
+            except:
+                offset_angle = 0
+            
+            # 生成左切和右切
+            for sign in [-1, 1]:
+                phi = (angle_c_t + sign * offset_angle) % 360
+                
+                # 力度控制：轻推 (1.0 - 2.0 m/s)
+                for v in [1.5, 2.5]:
+                    candidates.append({
+                        'V0': v, 
+                        'phi': phi,
+                        'theta': 0,
+                        'a': 0,
+                        'b': 0,
+                        'type': 'safety'
+                    })
+                
+        random.shuffle(candidates)
+        return candidates[:max_candidates]
+
     def generate_heuristic_actions(self, balls, my_targets, table):
         """
-        生成候选动作列表（完整版：使用完整 Ghost Ball 候选生成）
+        生成候选动作列表（完整版：使用完整 Ghost Ball 候选生成 + 解球 + 防守）
         """
         actions = []
         
@@ -699,28 +970,39 @@ class NewAgentPro(Agent):
         if not target_ids:
             target_ids = ['8']
         
-        # 使用完整版 Ghost Ball 候选生成（带走位优化）
+        # 1. 使用完整版 Ghost Ball 候选生成（带走位优化）
         last_state_for_positioning = {bid: copy.deepcopy(ball) for bid, ball in balls.items()}
         ghost_priors = self._generate_ghost_ball_candidates(balls, my_targets, table, max_candidates=15, last_state=last_state_for_positioning)
         actions.extend(ghost_priors)
         
-        # 补充简单启发式候选（BasicAgentPro 风格）
-        cue_pos = cue_ball.state.rvw[0]
-        for tid in target_ids[:3]:  # 只考虑前3个目标球
-            obj_ball = balls[tid]
-            obj_pos = obj_ball.state.rvw[0]
-            
-            for pocket_id, pocket in list(table.pockets.items())[:2]:  # 只考虑前2个袋口
-                pocket_pos = pocket.center
+        # 2. 如果 Ghost Ball 候选很少（可能被阻挡），强制增加 Kick Shot 候选
+        # 或者总是加入少量 Kick Shot 候选作为备选
+        num_kick_shots = 10 if len(ghost_priors) < 3 else 3
+        kick_candidates = self._generate_kick_shot_candidates(balls, my_targets, table, max_candidates=num_kick_shots)
+        actions.extend(kick_candidates)
+        
+        # 3. 总是加入少量 Safety 候选
+        safety_candidates = self._generate_safety_candidates(balls, my_targets, table, max_candidates=5)
+        actions.extend(safety_candidates)
+
+        # 4. 补充简单启发式候选（BasicAgentPro 风格）
+        if len(actions) < 10:
+            cue_pos = cue_ball.state.rvw[0]
+            for tid in target_ids[:3]:  # 只考虑前3个目标球
+                obj_ball = balls[tid]
+                obj_pos = obj_ball.state.rvw[0]
                 
-                phi_ideal, dist = self._get_ghost_ball_target(cue_pos, obj_pos, pocket_pos)
-                
-                v_base = 1.5 + dist * 1.5
-                v_base = np.clip(v_base, 1.0, 6.0)
-                
-                actions.append({
-                    'V0': v_base, 'phi': phi_ideal, 'theta': 0, 'a': 0, 'b': 0
-                })
+                for pocket_id, pocket in list(table.pockets.items())[:2]:  # 只考虑前2个袋口
+                    pocket_pos = pocket.center
+                    
+                    phi_ideal, dist = self._get_ghost_ball_target(cue_pos, obj_pos, pocket_pos)
+                    
+                    v_base = 1.5 + dist * 1.5
+                    v_base = np.clip(v_base, 1.0, 6.0)
+                    
+                    actions.append({
+                        'V0': v_base, 'phi': phi_ideal, 'theta': 0, 'a': 0, 'b': 0
+                    })
         
         if len(actions) == 0:
             for _ in range(5):
@@ -816,6 +1098,26 @@ class NewAgentPro(Agent):
                 raw_reward = -500.0
             else:
                 raw_reward = analyze_shot_for_reward(shot, last_state_snapshot, my_targets)
+                
+                # [新增] 防守奖励补偿
+                # 如果没有犯规且没有进球 (raw_reward == 10 是 analyze_shot_for_reward 对合法无进球的评分)
+                if raw_reward == 10:
+                    cue_end = shot.balls['cue']
+                    cue_pos_end = cue_end.state.rvw[0]
+                    # 贴库奖励: 靠近库边 5% 区域
+                    table_w = table.w
+                    table_l = table.l
+                    is_cushion = (cue_pos_end[0] < table_w * 0.05 or cue_pos_end[0] > table_w * 0.95 or
+                                  cue_pos_end[1] < table_l * 0.05 or cue_pos_end[1] > table_l * 0.95)
+                    
+                    if is_cushion:
+                        raw_reward += 20  # 加分，使其优于普通无进球
+                
+                # [新增] 进攻走位奖励 (Dense Reward)
+                # 如果进球了 (raw_reward > 10)，评估下一杆的质量
+                elif raw_reward > 10:
+                    position_score = self._evaluate_next_shot_quality(shot, my_targets, table)
+                    raw_reward += position_score
             
             # 映射公式: (val - min) / (max - min)
             normalized_reward = (raw_reward - (-500)) / 650.0
@@ -860,6 +1162,10 @@ class NewAgentPro(Agent):
             pass  # 如果安全检查失败，使用原动作
         
         print(f"[NewAgentPro] Best Avg Score: {avg_rewards[best_idx]:.3f} (Sims: {self.n_simulations})")
+        
+        # [新增] 动作微调 (Refinement)
+        # 在选出最佳大方向后，进行局部随机搜索微调
+        best_action = self._refine_action(best_action, balls, table, my_targets, iterations=20)
         
         return best_action
     

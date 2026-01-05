@@ -30,8 +30,8 @@ n_games = 20  # 对战局数 自己测试时可以修改 扩充为120局为了�
 ## 选择对打的对手
 # agent_a, agent_b = BasicAgent(), NewAgent() # 与 BasicAgent 对打
 # agent_a, agent_b = BasicAgentPro(), NewAgent() # 与 BasicAgentPro 对打
-# agent_a, agent_b = BasicAgent(), NewAgentPro()
-agent_a, agent_b = BasicAgentPro(), NewAgentPro()
+agent_a, agent_b = BasicAgent(), NewAgentPro()
+# agent_a, agent_b = BasicAgentPro(), NewAgentPro()
 
 players = [agent_a, agent_b]  # 用于切换先后手
 target_ball_choice = ['solid', 'solid', 'stripe', 'stripe']  # 轮换球型

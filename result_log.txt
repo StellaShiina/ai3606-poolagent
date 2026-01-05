@@ -35,6 +35,223 @@
   NO_HIT: 1
   TOTAL_LOSSES: 2
 
+增加解球+防守
+
+【复现提示】
+  要复现本次结果，请在 evaluate.py 中设置：
+    set_random_seed(enable=True, seed=None)
+
+================================================================================
+
+
+================================================================================
+训练时间: 2026-01-05 22:34:49
+================================================================================
+
+【训练配置】
+  对战局数: 4
+  Agent A: BasicAgent
+  Agent B: NewAgentPro
+  随机种子: None
+
+【胜负统计】
+  Agent A 获胜: 0 局
+  Agent B 获胜: 4 局
+  平局: 0 局
+
+【得分统计】
+  Agent A 得分: 0.00
+  Agent B 得分: 4.00
+  Agent A 胜率: 0.00%
+  Agent B 胜率: 100.00%
+
+【时间统计】
+  总用时: 110.44 秒
+  平均每局: 27.61 秒
+  最短单局: 24.31 秒
+  最长单局: 32.85 秒
+
+【Agent B 判负原因统计】
+  CUE_AND_EIGHT_POCKETED: 0
+  ILLEGAL_EIGHT_POCKETED: 0
+  CUE_POCKETED: 1
+  FOUL_FIRST_HIT: 0
+  FOUL_NO_RAIL: 0
+  NO_HIT: 0
+  TOTAL_LOSSES: 0
+
+【复现提示】
+  要复现本次结果，请在 evaluate.py 中设置：
+    set_random_seed(enable=True, seed=None)
+
+================================================================================
+
+
+================================================================================
+训练时间: 2026-01-05 22:38:45
+================================================================================
+
+【训练配置】
+  对战局数: 4
+  Agent A: BasicAgentPro
+  Agent B: NewAgentPro
+  随机种子: None
+
+【胜负统计】
+  Agent A 获胜: 0 局
+  Agent B 获胜: 4 局
+  平局: 0 局
+
+【得分统计】
+  Agent A 得分: 0.00
+  Agent B 得分: 4.00
+  Agent A 胜率: 0.00%
+  Agent B 胜率: 100.00%
+
+【时间统计】
+  总用时: 175.23 秒
+  平均每局: 43.81 秒
+  最短单局: 25.93 秒
+  最长单局: 82.38 秒
+
+【Agent B 判负原因统计】
+  CUE_AND_EIGHT_POCKETED: 0
+  ILLEGAL_EIGHT_POCKETED: 0
+  CUE_POCKETED: 0
+  FOUL_FIRST_HIT: 2
+  FOUL_NO_RAIL: 0
+  NO_HIT: 0
+  TOTAL_LOSSES: 0
+
+【复现提示】
+  要复现本次结果，请在 evaluate.py 中设置：
+    set_random_seed(enable=True, seed=None)
+
+================================================================================
+
+
+================================================================================
+训练时间: 2026-01-05 22:49:19
+================================================================================
+
+【训练配置】
+  对战局数: 20
+  Agent A: BasicAgentPro
+  Agent B: NewAgentPro
+  随机种子: None
+
+【胜负统计】
+  Agent A 获胜: 11 局
+  Agent B 获胜: 9 局
+  平局: 0 局
+
+【得分统计】
+  Agent A 得分: 11.00
+  Agent B 得分: 9.00
+  Agent A 胜率: 55.00%
+  Agent B 胜率: 45.00%
+
+【时间统计】
+  总用时: 624.35 秒
+  平均每局: 31.22 秒
+  最短单局: 17.10 秒
+  最长单局: 73.73 秒
+
+【Agent B 判负原因统计】
+  CUE_AND_EIGHT_POCKETED: 1
+  ILLEGAL_EIGHT_POCKETED: 1
+  CUE_POCKETED: 10
+  FOUL_FIRST_HIT: 8
+  FOUL_NO_RAIL: 0
+  NO_HIT: 0
+  TOTAL_LOSSES: 2
+
+【复现提示】
+  要复现本次结果，请在 evaluate.py 中设置：
+    set_random_seed(enable=True, seed=None)
+
+================================================================================
+
+增加算法优化
+================================================================================
+训练时间: 2026-01-05 23:40:16
+================================================================================
+
+【训练配置】
+  对战局数: 20
+  Agent A: BasicAgentPro
+  Agent B: NewAgentPro
+  随机种子: None
+
+【胜负统计】
+  Agent A 获胜: 7 局
+  Agent B 获胜: 13 局
+  平局: 0 局
+
+【得分统计】
+  Agent A 得分: 7.00
+  Agent B 得分: 13.00
+  Agent A 胜率: 35.00%
+  Agent B 胜率: 65.00%
+
+【时间统计】
+  总用时: 850.20 秒
+  平均每局: 42.51 秒
+  最短单局: 25.16 秒
+  最长单局: 68.60 秒
+
+【Agent B 判负原因统计】
+  CUE_AND_EIGHT_POCKETED: 0
+  ILLEGAL_EIGHT_POCKETED: 2
+  CUE_POCKETED: 12
+  FOUL_FIRST_HIT: 13
+  FOUL_NO_RAIL: 0
+  NO_HIT: 0
+  TOTAL_LOSSES: 2
+
+【复现提示】
+  要复现本次结果，请在 evaluate.py 中设置：
+    set_random_seed(enable=True, seed=None)
+
+================================================================================
+
+
+================================================================================
+训练时间: 2026-01-06 00:08:50
+================================================================================
+
+【训练配置】
+  对战局数: 20
+  Agent A: BasicAgent
+  Agent B: NewAgentPro
+  随机种子: None
+
+【胜负统计】
+  Agent A 获胜: 1 局
+  Agent B 获胜: 19 局
+  平局: 0 局
+
+【得分统计】
+  Agent A 得分: 1.00
+  Agent B 得分: 19.00
+  Agent A 胜率: 5.00%
+  Agent B 胜率: 95.00%
+
+【时间统计】
+  总用时: 912.40 秒
+  平均每局: 45.62 秒
+  最短单局: 25.36 秒
+  最长单局: 76.68 秒
+
+【Agent B 判负原因统计】
+  CUE_AND_EIGHT_POCKETED: 0
+  ILLEGAL_EIGHT_POCKETED: 1
+  CUE_POCKETED: 7
+  FOUL_FIRST_HIT: 9
+  FOUL_NO_RAIL: 0
+  NO_HIT: 0
+  TOTAL_LOSSES: 1
+
 【复现提示】
   要复现本次结果，请在 evaluate.py 中设置：
     set_random_seed(enable=True, seed=None)
