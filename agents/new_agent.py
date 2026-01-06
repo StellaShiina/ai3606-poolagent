@@ -667,8 +667,8 @@ class NewAgentPro(Agent):
                     (0.1, -0.2),    # 轻微右旋 + 较强回旋
                 ]
             else:
-                # 正常阶段：保持原来的三档力度
-                speed_candidates = (2.0, 3.5, 5.0)
+                # 正常阶段：调整为更保守的力度 (1.8 ~ 3.2)，避免球乱飞
+                speed_candidates = (1.8, 2.5, 3.2)
                 # 根据走位需求选择旋转组合
                 if has_other_targets_after and eight_pos is not None:
                     # 需要白球远离黑8：尝试侧旋让白球走位更远
@@ -1098,6 +1098,23 @@ class NewAgentPro(Agent):
                 raw_reward = -500.0
             else:
                 raw_reward = analyze_shot_for_reward(shot, last_state_snapshot, my_targets)
+                
+                # [新增] 速度惩罚机制
+                # 如果不是开球（根据球数判断，通常开球前有16个球），且速度 > 3.0，施加惩罚
+                # 开球判定：如果球桌上球的总数 >= 15 (白球+14目标球)，认为是开球阶段（稍微放宽条件）
+                total_balls = len(balls)
+                is_break_shot = total_balls >= 15
+                
+                if not is_break_shot:
+                    # 获取当前动作的速度
+                    current_V0 = candidate_actions[idx].get('V0', 0.0)
+                    if current_V0 > 3.0:
+                        # 惩罚公式: (V0 - 3.0) * 10
+                        # V0=3.5 -> 罚5分
+                        # V0=5.0 -> 罚20分
+                        # V0=8.0 -> 罚50分
+                        penalty = (current_V0 - 3.0) * 10.0
+                        raw_reward -= penalty
                 
                 # [新增] 防守奖励补偿
                 # 如果没有犯规且没有进球 (raw_reward == 10 是 analyze_shot_for_reward 对合法无进球的评分)

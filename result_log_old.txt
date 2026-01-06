@@ -1,0 +1,910 @@
+
+================================================================================
+训练时间: 2025-12-21 16:53:59
+================================================================================
+
+【训练配置】
+  对战局数: 20
+  Agent A: BasicAgent
+  Agent B: NewAgent
+  随机种子: 1512002569
+
+【胜负统计】
+  Agent A 获胜: 3 局
+  Agent B 获胜: 16 局
+  平局: 1 局
+
+【得分统计】
+  Agent A 得分: 3.50
+  Agent B 得分: 16.50
+  Agent A 胜率: 17.50%
+  Agent B 胜率: 82.50%
+
+【时间统计】
+  总用时: 2574.65 秒
+  平均每局: 128.73 秒
+  最短单局: 28.81 秒
+  最长单局: 307.17 秒
+
+【Agent A 判负原因统计】
+  CUE_AND_EIGHT_POCKETED: 0
+  ILLEGAL_EIGHT_POCKETED: 1
+  CUE_POCKETED: 10
+  FOUL_FIRST_HIT: 39
+  FOUL_NO_RAIL: 2
+  NO_HIT: 0
+  TOTAL_LOSSES: 1
+
+【Agent B 判负原因统计】
+  CUE_AND_EIGHT_POCKETED: 0
+  ILLEGAL_EIGHT_POCKETED: 1
+  CUE_POCKETED: 24
+  FOUL_FIRST_HIT: 40
+  FOUL_NO_RAIL: 12
+  NO_HIT: 0
+  TOTAL_LOSSES: 1
+
+【复现提示】
+  要复现本次结果，请在 evaluate.py 中设置：
+    set_random_seed(enable=True, seed=1512002569)
+
+================================================================================
+处理一下newagent的未碰库犯规
+
+================================================================================
+训练时间: 2025-12-21 18:40:14
+================================================================================
+
+【训练配置】
+  对战局数: 20
+  Agent A: BasicAgent
+  Agent B: NewAgent
+  随机种子: 2009394391
+
+【胜负统计】
+  Agent A 获胜: 6 局
+  Agent B 获胜: 14 局
+  平局: 0 局
+
+【得分统计】
+  Agent A 得分: 6.00
+  Agent B 得分: 14.00
+  Agent A 胜率: 30.00%
+  Agent B 胜率: 70.00%
+
+【时间统计】
+  总用时: 2009.44 秒
+  平均每局: 100.47 秒
+  最短单局: 37.49 秒
+  最长单局: 173.01 秒
+
+【Agent A 判负原因统计】
+  CUE_AND_EIGHT_POCKETED: 0
+  ILLEGAL_EIGHT_POCKETED: 3
+  CUE_POCKETED: 19
+  FOUL_FIRST_HIT: 22
+  FOUL_NO_RAIL: 0
+  NO_HIT: 8
+  TOTAL_LOSSES: 3
+
+【Agent B 判负原因统计】
+  CUE_AND_EIGHT_POCKETED: 0
+  ILLEGAL_EIGHT_POCKETED: 4
+  CUE_POCKETED: 23
+  FOUL_FIRST_HIT: 30
+  FOUL_NO_RAIL: 0
+  NO_HIT: 0
+  TOTAL_LOSSES: 4
+
+【复现提示】
+  要复现本次结果，请在 evaluate.py 中设置：
+    set_random_seed(enable=True, seed=2009394391)
+
+================================================================================
+加入逻辑，当newagent的决策得分过低时，（小于50不包括50），通过击打己方球，在不犯规的前提下用被打球，或者控制白球位置干扰对方
+干扰要保证自己不会犯规，不能只让白球靠近库边，容易导致白球进袋，需要排除洞口；除了白球远离目标球，还有使得白球和对方球之间有我方球阻挡等方法；如果还能进球的判断，要在仍有己方球的时候排除黑八。
+不用综合考虑多个因素，改成主要采取白球和对方球之间有阻挡球的策略，同时保证不会即时判负和犯规。
+================================================================================
+训练时间: 2025-12-21 20:15:12
+================================================================================
+
+【训练配置】
+  对战局数: 20
+  Agent A: BasicAgent
+  Agent B: NewAgent
+  随机种子: 814798036
+
+【胜负统计】
+  Agent A 获胜: 4 局
+  Agent B 获胜: 16 局
+  平局: 0 局
+
+【得分统计】
+  Agent A 得分: 4.00
+  Agent B 得分: 16.00
+  Agent A 胜率: 20.00%
+  Agent B 胜率: 80.00%
+
+【时间统计】
+  总用时: 2459.71 秒
+  平均每局: 122.99 秒
+  最短单局: 75.88 秒
+  最长单局: 181.75 秒
+
+【Agent A 判负原因统计】
+  CUE_AND_EIGHT_POCKETED: 0
+  ILLEGAL_EIGHT_POCKETED: 1
+  CUE_POCKETED: 21
+  FOUL_FIRST_HIT: 20
+  FOUL_NO_RAIL: 0
+  NO_HIT: 8
+  TOTAL_LOSSES: 1
+
+【Agent B 判负原因统计】
+  CUE_AND_EIGHT_POCKETED: 0
+  ILLEGAL_EIGHT_POCKETED: 1
+  CUE_POCKETED: 21
+  FOUL_FIRST_HIT: 20
+  FOUL_NO_RAIL: 1
+  NO_HIT: 0
+  TOTAL_LOSSES: 1
+
+【复现提示】
+  要复现本次结果，请在 evaluate.py 中设置：
+    set_random_seed(enable=True, seed=814798036)
+
+================================================================================
+对于newagent，当我方只剩黑八时，采取更精密的计算或者更准确的方法，可以牺牲一些时复杂度，进一步提高赢球效率。
+还是要增加误打黑八的避免方法。
+
+================================================================================
+训练时间: 2025-12-22 20:15:29
+================================================================================
+
+【训练配置】
+  对战局数: 120
+  Agent A: BasicAgent
+  Agent B: NewAgent
+  随机种子: 1425821674
+
+【胜负统计】
+  Agent A 获胜: 31 局
+  Agent B 获胜: 89 局
+  平局: 0 局
+
+【得分统计】
+  Agent A 得分: 31.00
+  Agent B 得分: 89.00
+  Agent A 胜率: 25.83%
+  Agent B 胜率: 74.17%
+
+【时间统计】
+  总用时: 15250.85 秒
+  平均每局: 127.09 秒
+  最短单局: 24.34 秒
+  最长单局: 275.96 秒
+
+【Agent A 判负原因统计】
+  CUE_AND_EIGHT_POCKETED: 3
+  ILLEGAL_EIGHT_POCKETED: 12
+  CUE_POCKETED: 135
+  FOUL_FIRST_HIT: 169
+  FOUL_NO_RAIL: 3
+  NO_HIT: 49
+  TOTAL_LOSSES: 15
+
+【Agent B 判负原因统计】
+  CUE_AND_EIGHT_POCKETED: 3
+  ILLEGAL_EIGHT_POCKETED: 10
+  CUE_POCKETED: 94
+  FOUL_FIRST_HIT: 95
+  FOUL_NO_RAIL: 3
+  NO_HIT: 19
+  TOTAL_LOSSES: 13
+
+【复现提示】
+  要复现本次结果，请在 evaluate.py 中设置：
+    set_random_seed(enable=True, seed=1425821674)
+
+================================================================================
+设计一个完全由先验知识构成的算法
+SkillAgent
+
+================================================================================
+训练时间: 2025-12-23 19:19:17
+================================================================================
+
+【训练配置】
+  对战局数: 120
+  Agent A: BasicAgent
+  Agent B: SkillAgent
+  随机种子: 318676077
+
+【胜负统计】
+  Agent A 获胜: 36 局
+  Agent B 获胜: 84 局
+  平局: 0 局
+
+【得分统计】
+  Agent A 得分: 36.00
+  Agent B 得分: 84.00
+  Agent A 胜率: 30.00%
+  Agent B 胜率: 70.00%
+
+【时间统计】
+  总用时: 2750.04 秒
+  平均每局: 22.92 秒
+  最短单局: 2.06 秒
+  最长单局: 60.21 秒
+
+【Agent A 判负原因统计】
+  CUE_AND_EIGHT_POCKETED: 3
+  ILLEGAL_EIGHT_POCKETED: 17
+  CUE_POCKETED: 95
+  FOUL_FIRST_HIT: 147
+  FOUL_NO_RAIL: 2
+  NO_HIT: 36
+  TOTAL_LOSSES: 20
+
+【Agent B 判负原因统计】
+  CUE_AND_EIGHT_POCKETED: 12
+  ILLEGAL_EIGHT_POCKETED: 9
+  CUE_POCKETED: 106
+  FOUL_FIRST_HIT: 218
+  FOUL_NO_RAIL: 9
+  NO_HIT: 9
+  TOTAL_LOSSES: 21
+
+【复现提示】
+  要复现本次结果，请在 evaluate.py 中设置：
+    set_random_seed(enable=True, seed=318676077)
+
+================================================================================
+
+改进代码，现在SkillAgent误打黑八和黑白进袋的情况十分严重，考虑预判与避免。
+================================================================================
+训练时间: 2025-12-23 20:16:55
+================================================================================
+
+【训练配置】
+  对战局数: 20
+  Agent A: BasicAgent
+  Agent B: SkillAgent
+  随机种子: 1842050808
+
+【胜负统计】
+  Agent A 获胜: 3 局
+  Agent B 获胜: 17 局
+  平局: 0 局
+
+【得分统计】
+  Agent A 得分: 3.00
+  Agent B 得分: 17.00
+  Agent A 胜率: 15.00%
+  Agent B 胜率: 85.00%
+
+【时间统计】
+  总用时: 389.38 秒
+  平均每局: 19.47 秒
+  最短单局: 4.39 秒
+  最长单局: 38.16 秒
+
+【Agent A 判负原因统计】
+  CUE_AND_EIGHT_POCKETED: 1
+  ILLEGAL_EIGHT_POCKETED: 1
+  CUE_POCKETED: 19
+  FOUL_FIRST_HIT: 15
+  FOUL_NO_RAIL: 1
+  NO_HIT: 7
+  TOTAL_LOSSES: 2
+
+【Agent B 判负原因统计】
+  CUE_AND_EIGHT_POCKETED: 0
+  ILLEGAL_EIGHT_POCKETED: 2
+  CUE_POCKETED: 9
+  FOUL_FIRST_HIT: 31
+  FOUL_NO_RAIL: 3
+  NO_HIT: 2
+  TOTAL_LOSSES: 2
+
+【复现提示】
+  要复现本次结果，请在 evaluate.py 中设置：
+    set_random_seed(enable=True, seed=1842050808)
+
+================================================================================
+将SkillAgent的物理技巧作为先验知识融入NewAgent，使其效果更好。
+将逻辑改为：初始点方面，先根据先验知识进行范围判断，再用启发式初始点进行选取和过滤。
+最后的只剩黑八部分，放弃特殊的处理，采用同一处理。
+
+=============================================================
+训练时间: 2025-12-23 21:53:02
+================================================================================
+
+【训练配置】
+  对战局数: 20
+  Agent A: BasicAgent
+  Agent B: NewAgent
+  随机种子: 914037403
+
+【胜负统计】
+  Agent A 获胜: 4 局
+  Agent B 获胜: 16 局
+  平局: 0 局
+
+【得分统计】
+  Agent A 得分: 4.00
+  Agent B 得分: 16.00
+  Agent A 胜率: 20.00%
+  Agent B 胜率: 80.00%
+
+【时间统计】
+  总用时: 2789.11 秒
+  平均每局: 139.46 秒
+  最短单局: 72.06 秒
+  最长单局: 214.78 秒
+
+【Agent A 判负原因统计】
+  CUE_AND_EIGHT_POCKETED: 1
+  ILLEGAL_EIGHT_POCKETED: 1
+  CUE_POCKETED: 19
+  FOUL_FIRST_HIT: 28
+  FOUL_NO_RAIL: 0
+  NO_HIT: 7
+  TOTAL_LOSSES: 2
+
+【Agent B 判负原因统计】
+  CUE_AND_EIGHT_POCKETED: 2
+  ILLEGAL_EIGHT_POCKETED: 0
+  CUE_POCKETED: 17
+  FOUL_FIRST_HIT: 20
+  FOUL_NO_RAIL: 2
+  NO_HIT: 1
+  TOTAL_LOSSES: 2
+
+【复现提示】
+  要复现本次结果，请在 evaluate.py 中设置：
+    set_random_seed(enable=True, seed=914037403)
+
+================================================================================
+
+在只剩黑八时，需要增加处理避免黑白同时落袋，如旋转等。
+================================================================================
+训练时间: 2025-12-24 02:56:15
+================================================================================
+
+【训练配置】
+  对战局数: 120
+  Agent A: BasicAgent
+  Agent B: NewAgent
+  随机种子: 8318546
+
+【胜负统计】
+  Agent A 获胜: 18 局
+  Agent B 获胜: 102 局
+  平局: 0 局
+
+【得分统计】
+  Agent A 得分: 18.00
+  Agent B 得分: 102.00
+  Agent A 胜率: 15.00%
+  Agent B 胜率: 85.00%
+
+【时间统计】
+  总用时: 17593.21 秒
+  平均每局: 146.61 秒
+  最短单局: 15.82 秒
+  最长单局: 289.65 秒
+
+【Agent A 判负原因统计】
+  CUE_AND_EIGHT_POCKETED: 0
+  ILLEGAL_EIGHT_POCKETED: 13
+  CUE_POCKETED: 104
+  FOUL_FIRST_HIT: 106
+  FOUL_NO_RAIL: 0
+  NO_HIT: 13
+  TOTAL_LOSSES: 13
+
+【Agent B 判负原因统计】
+  CUE_AND_EIGHT_POCKETED: 5
+  ILLEGAL_EIGHT_POCKETED: 6
+  CUE_POCKETED: 103
+  FOUL_FIRST_HIT: 84
+  FOUL_NO_RAIL: 4
+  NO_HIT: 14
+  TOTAL_LOSSES: 11
+
+【复现提示】
+  要复现本次结果，请在 evaluate.py 中设置：
+    set_random_seed(enable=True, seed=8318546)
+
+================================================================================
+降低启发式初始点到20个。此外，加入处理，若计算出白球击球得分解，试图通过旋转等方法，在幽灵球算法上叠加考虑击球后的走位：如果击打的球非黑八而且自己在打完这球之后还有黑八以外的目标球：击打后白球最好远离黑八
+；如果击打的目标球是黑八：击打后白球位移越小越好。注意：你的处理不能影响击球的准度，不能说处理导致本能打进的球打不进了。
+去掉上面如果击打的目标球是黑八：击打后白球位移越小越好的逻辑。改为在只剩黑八的专门处理中加入旋转：不是侧旋，而是后退塞，使得白击打黑之后能够往回走。
+
+================================================================================
+训练时间: 2025-12-24 10:14:39
+================================================================================
+
+【训练配置】
+  对战局数: 20
+  Agent A: BasicAgent
+  Agent B: NewAgent
+  随机种子: 940027314
+
+【胜负统计】
+  Agent A 获胜: 5 局
+  Agent B 获胜: 15 局
+  平局: 0 局
+
+【得分统计】
+  Agent A 得分: 5.00
+  Agent B 得分: 15.00
+  Agent A 胜率: 25.00%
+  Agent B 胜率: 75.00%
+
+【时间统计】
+  总用时: 2163.26 秒
+  平均每局: 108.16 秒
+  最短单局: 50.22 秒
+  最长单局: 158.42 秒
+
+【Agent A 判负原因统计】
+  CUE_AND_EIGHT_POCKETED: 0
+  ILLEGAL_EIGHT_POCKETED: 2
+  CUE_POCKETED: 16
+  FOUL_FIRST_HIT: 21
+  FOUL_NO_RAIL: 0
+  NO_HIT: 4
+  TOTAL_LOSSES: 2
+
+【Agent B 判负原因统计】
+  CUE_AND_EIGHT_POCKETED: 1
+  ILLEGAL_EIGHT_POCKETED: 2
+  CUE_POCKETED: 17
+  FOUL_FIRST_HIT: 10
+  FOUL_NO_RAIL: 0
+  NO_HIT: 0
+  TOTAL_LOSSES: 3
+
+【复现提示】
+  要复现本次结果，请在 evaluate.py 中设置：
+    set_random_seed(enable=True, seed=940027314)
+
+================================================================================
+现在能保证无论最后采取了什么处理，都经过误打黑八的检查了吗？并且不会由于生成失败等原因采取有误打黑八风险的击球。
+
+================================================================================
+训练时间: 2025-12-24 10:56:17
+================================================================================
+
+【训练配置】
+  对战局数: 20
+  Agent A: BasicAgent
+  Agent B: NewAgent
+  随机种子: 1099776985
+
+【胜负统计】
+  Agent A 获胜: 3 局
+  Agent B 获胜: 17 局
+  平局: 0 局
+
+【得分统计】
+  Agent A 得分: 3.00
+  Agent B 得分: 17.00
+  Agent A 胜率: 15.00%
+  Agent B 胜率: 85.00%
+
+【时间统计】
+  总用时: 2354.19 秒
+  平均每局: 117.71 秒
+  最短单局: 59.80 秒
+  最长单局: 188.02 秒
+
+【Agent A 判负原因统计】
+  CUE_AND_EIGHT_POCKETED: 0
+  ILLEGAL_EIGHT_POCKETED: 1
+  CUE_POCKETED: 7
+  FOUL_FIRST_HIT: 18
+  FOUL_NO_RAIL: 0
+  NO_HIT: 2
+  TOTAL_LOSSES: 1
+
+【Agent B 判负原因统计】
+  CUE_AND_EIGHT_POCKETED: 1
+  ILLEGAL_EIGHT_POCKETED: 1
+  CUE_POCKETED: 13
+  FOUL_FIRST_HIT: 14
+  FOUL_NO_RAIL: 0
+  NO_HIT: 4
+  TOTAL_LOSSES: 2
+
+【复现提示】
+  要复现本次结果，请在 evaluate.py 中设置：
+    set_random_seed(enable=True, seed=1099776985)
+
+================================================================================
+修改逻辑，只剩黑八时不要单独的算法，而是在目前共有（先验加贝叶斯）算法上，
+重点计算评估只剩黑八的spin_combinations，包括后退塞，加入侧旋等。其应该经历所有必要的安全检查，尤其是黑白同时落袋。
+
+================================================================================
+训练时间: 2025-12-24 11:58:50
+================================================================================
+
+【训练配置】
+  对战局数: 20
+  Agent A: BasicAgent
+  Agent B: NewAgent
+  随机种子: 1104866535
+
+【胜负统计】
+  Agent A 获胜: 4 局
+  Agent B 获胜: 16 局
+  平局: 0 局
+
+【得分统计】
+  Agent A 得分: 4.00
+  Agent B 得分: 16.00
+  Agent A 胜率: 20.00%
+  Agent B 胜率: 80.00%
+
+【时间统计】
+  总用时: 1806.95 秒
+  平均每局: 90.35 秒
+  最短单局: 13.92 秒
+  最长单局: 154.93 秒
+
+【Agent A 判负原因统计】
+  CUE_AND_EIGHT_POCKETED: 0
+  ILLEGAL_EIGHT_POCKETED: 5
+  CUE_POCKETED: 9
+  FOUL_FIRST_HIT: 19
+  FOUL_NO_RAIL: 0
+  NO_HIT: 3
+  TOTAL_LOSSES: 5
+
+【Agent B 判负原因统计】
+  CUE_AND_EIGHT_POCKETED: 0
+  ILLEGAL_EIGHT_POCKETED: 3
+  CUE_POCKETED: 12
+  FOUL_FIRST_HIT: 8
+  FOUL_NO_RAIL: 2
+  NO_HIT: 2
+  TOTAL_LOSSES: 3
+
+【复现提示】
+  要复现本次结果，请在 evaluate.py 中设置：
+    set_random_seed(enable=True, seed=1104866535)
+
+================================================================================
+
+
+================================================================================
+训练时间: 2025-12-24 21:43:27
+================================================================================
+
+【训练配置】
+  对战局数: 20
+  Agent A: BasicAgent
+  Agent B: NewAgent
+  随机种子: 1131242450
+
+【胜负统计】
+  Agent A 获胜: 4 局
+  Agent B 获胜: 16 局
+  平局: 0 局
+
+【得分统计】
+  Agent A 得分: 4.00
+  Agent B 得分: 16.00
+  Agent A 胜率: 20.00%
+  Agent B 胜率: 80.00%
+
+【时间统计】
+  总用时: 2498.16 秒
+  平均每局: 124.91 秒
+  最短单局: 54.10 秒
+  最长单局: 276.25 秒
+
+【Agent A 判负原因统计】
+  CUE_AND_EIGHT_POCKETED: 0
+  ILLEGAL_EIGHT_POCKETED: 1
+  CUE_POCKETED: 15
+  FOUL_FIRST_HIT: 13
+  FOUL_NO_RAIL: 0
+  NO_HIT: 0
+  TOTAL_LOSSES: 1
+
+【Agent B 判负原因统计】
+  CUE_AND_EIGHT_POCKETED: 1
+  ILLEGAL_EIGHT_POCKETED: 2
+  CUE_POCKETED: 16
+  FOUL_FIRST_HIT: 17
+  FOUL_NO_RAIL: 0
+  NO_HIT: 2
+  TOTAL_LOSSES: 3
+
+【复现提示】
+  要复现本次结果，请在 evaluate.py 中设置：
+    set_random_seed(enable=True, seed=1131242450)
+
+================================================================================
+修改干扰策略为轻碰最容易打到的己方球。
+如果干扰策略都失败了，就轻推，宁可交换球权也不得采取随机动作或者回退到评分低的策略。
+不对，你调用轻推已经默认连己方球都很难打到了，没必要找方向。
+在评分（决策得分）中，加入物理模拟结果中黑八位置移动的惩罚、白球路线接近黑八的惩罚（当己方球未清空时）
+计算白球路径（从起始位置到最终位置的直线）与黑8的距离。不能这么算，白球还有反弹等等可能呢？
+解决问题：输出的选定的物理模拟里面没有对犯规情形的全尽可能避免，阅读GAME_RULES.md，完善代码
+不得将随机动作作为保底动作，保底动作必须是轻推。不得在此回答新增代码
+检查NewAgent所有代码，删除所有没有用到的代码。
+
+================================================================================
+训练时间: 2025-12-24 22:55:03
+================================================================================
+
+【训练配置】
+  对战局数: 20
+  Agent A: BasicAgent
+  Agent B: NewAgent
+  随机种子: 990015049
+
+【胜负统计】
+  Agent A 获胜: 1 局
+  Agent B 获胜: 19 局
+  平局: 0 局
+
+【得分统计】
+  Agent A 得分: 1.00
+  Agent B 得分: 19.00
+  Agent A 胜率: 5.00%
+  Agent B 胜率: 95.00%
+
+【时间统计】
+  总用时: 2640.21 秒
+  平均每局: 132.01 秒
+  最短单局: 53.91 秒
+  最长单局: 233.30 秒
+
+【Agent A 判负原因统计】
+  CUE_AND_EIGHT_POCKETED: 0
+  ILLEGAL_EIGHT_POCKETED: 3
+  CUE_POCKETED: 12
+  FOUL_FIRST_HIT: 15
+  FOUL_NO_RAIL: 0
+  NO_HIT: 8
+  TOTAL_LOSSES: 3
+
+【Agent B 判负原因统计】
+  CUE_AND_EIGHT_POCKETED: 0
+  ILLEGAL_EIGHT_POCKETED: 0
+  CUE_POCKETED: 13
+  FOUL_FIRST_HIT: 24
+  FOUL_NO_RAIL: 0
+  NO_HIT: 13
+  TOTAL_LOSSES: 0
+
+【复现提示】
+  要复现本次结果，请在 evaluate.py 中设置：
+    set_random_seed(enable=True, seed=990015049)
+
+================================================================================
+当己方为先手时，第一次击球可以适当简化，减少时间复杂度。
+幽灵球算法的走位智能，在正常阶段，在现有的避免黑八的基础上，加入对连杆的预判或者说计划。
+干扰策略也应经过全套的避免犯规和判负的检查
+当己方剩余目标球大于3个（不包含黑八），合并到第一次击球的简化逻辑中去。
+
+
+
+以下为基于mcts的优化，NewAgentPro: 基于 BasicAgentPro + 安全检查 + 完整候选生成
+================================================================================
+训练时间: 2025-12-25 09:16:01
+================================================================================
+
+【训练配置】
+  对战局数: 20
+  Agent A: BasicAgentPro
+  Agent B: NewAgentPro
+  随机种子: 1329496871
+
+【胜负统计】
+  Agent A 获胜: 7 局
+  Agent B 获胜: 13 局
+  平局: 0 局
+
+【得分统计】
+  Agent A 得分: 7.00
+  Agent B 得分: 13.00
+  Agent A 胜率: 35.00%
+  Agent B 胜率: 65.00%
+
+【时间统计】
+  总用时: 903.91 秒
+  平均每局: 45.20 秒
+  最短单局: 13.08 秒
+  最长单局: 84.25 秒
+
+【Agent A 判负原因统计】
+  CUE_AND_EIGHT_POCKETED: 1
+  ILLEGAL_EIGHT_POCKETED: 1
+  CUE_POCKETED: 8
+  FOUL_FIRST_HIT: 10
+  FOUL_NO_RAIL: 1
+  NO_HIT: 2
+  TOTAL_LOSSES: 2
+
+【Agent B 判负原因统计】
+  CUE_AND_EIGHT_POCKETED: 1
+  ILLEGAL_EIGHT_POCKETED: 0
+  CUE_POCKETED: 6
+  FOUL_FIRST_HIT: 12
+  FOUL_NO_RAIL: 0
+  NO_HIT: 0
+  TOTAL_LOSSES: 1
+
+【复现提示】
+  要复现本次结果，请在 evaluate.py 中设置：
+    set_random_seed(enable=True, seed=1329496871)
+
+================================================================================
+将NewAgent上的针对只剩黑八的专项塞优化引入
+
+
+
+
+================================================================================
+训练时间: 2025-12-25 12:54:50
+================================================================================
+
+【训练配置】
+  对战局数: 120
+  Agent A: BasicAgentPro
+  Agent B: NewAgentPro
+  随机种子: 342422587
+
+【胜负统计】
+  Agent A 获胜: 45 局
+  Agent B 获胜: 75 局
+  平局: 0 局
+
+【得分统计】
+  Agent A 得分: 45.00
+  Agent B 得分: 75.00
+  Agent A 胜率: 37.50%
+  Agent B 胜率: 62.50%
+
+【时间统计】
+  总用时: 6429.92 秒
+  平均每局: 53.58 秒
+  最短单局: 21.07 秒
+  最长单局: 131.14 秒
+
+【Agent A 判负原因统计】
+  CUE_AND_EIGHT_POCKETED: 3
+  ILLEGAL_EIGHT_POCKETED: 9
+  CUE_POCKETED: 64
+  FOUL_FIRST_HIT: 53
+  FOUL_NO_RAIL: 2
+  NO_HIT: 2
+  TOTAL_LOSSES: 12
+
+【Agent B 判负原因统计】
+  CUE_AND_EIGHT_POCKETED: 2
+  ILLEGAL_EIGHT_POCKETED: 6
+  CUE_POCKETED: 48
+  FOUL_FIRST_HIT: 65
+  FOUL_NO_RAIL: 1
+  NO_HIT: 1
+  TOTAL_LOSSES: 8
+
+【复现提示】
+  要复现本次结果，请在 evaluate.py 中设置：
+    set_random_seed(enable=True, seed=342422587)
+
+================================================================================
+BasicAgent和NewAgentPro对打120
+
+
+================================================================================
+训练时间: 2025-12-28 22:27:38
+================================================================================
+
+【训练配置】
+  对战局数: 120
+  Agent A: BasicAgent
+  Agent B: NewAgentPro
+  随机种子: 1249889278
+
+【胜负统计】
+  Agent A 获胜: 19 局
+  Agent B 获胜: 101 局
+  平局: 0 局
+
+【得分统计】
+  Agent A 得分: 19.00
+  Agent B 得分: 101.00
+  Agent A 胜率: 15.83%
+  Agent B 胜率: 84.17%
+
+【时间统计】
+  总用时: 7032.61 秒
+  平均每局: 58.61 秒
+  最短单局: 12.33 秒
+  最长单局: 132.18 秒
+
+【Agent A 判负原因统计】
+  CUE_AND_EIGHT_POCKETED: 1
+  ILLEGAL_EIGHT_POCKETED: 13
+  CUE_POCKETED: 75
+  FOUL_FIRST_HIT: 109
+  FOUL_NO_RAIL: 1
+  NO_HIT: 30
+  TOTAL_LOSSES: 14
+
+【Agent B 判负原因统计】
+  CUE_AND_EIGHT_POCKETED: 6
+  ILLEGAL_EIGHT_POCKETED: 8
+  CUE_POCKETED: 70
+  FOUL_FIRST_HIT: 169
+  FOUL_NO_RAIL: 2
+  NO_HIT: 1
+  TOTAL_LOSSES: 14
+
+【复现提示】
+  要复现本次结果，请在 evaluate.py 中设置：
+    set_random_seed(enable=True, seed=1249889278)
+
+================================================================================
+BasicAgent和NewAgent对打120
+
+================================================================================
+训练时间: 2025-12-29 02:38:51
+================================================================================
+
+【训练配置】
+  对战局数: 120
+  Agent A: BasicAgent
+  Agent B: NewAgent
+  随机种子: 1997125078
+
+【胜负统计】
+  Agent A 获胜: 15 局
+  Agent B 获胜: 104 局
+  平局: 1 局
+
+【得分统计】
+  Agent A 得分: 15.50
+  Agent B 得分: 104.50
+  Agent A 胜率: 12.92%
+  Agent B 胜率: 87.08%
+
+【时间统计】
+  总用时: 14915.74 秒
+  平均每局: 124.30 秒
+  最短单局: 14.54 秒
+  最长单局: 861.03 秒
+
+【Agent A 判负原因统计】
+  CUE_AND_EIGHT_POCKETED: 1
+  ILLEGAL_EIGHT_POCKETED: 11
+  CUE_POCKETED: 95
+  FOUL_FIRST_HIT: 146
+  FOUL_NO_RAIL: 1
+  NO_HIT: 57
+  TOTAL_LOSSES: 12
+
+【Agent B 判负原因统计】
+  CUE_AND_EIGHT_POCKETED: 6
+  ILLEGAL_EIGHT_POCKETED: 4
+  CUE_POCKETED: 84
+  FOUL_FIRST_HIT: 81
+  FOUL_NO_RAIL: 4
+  NO_HIT: 159
+  TOTAL_LOSSES: 10
+
+【复现提示】
+  要复现本次结果，请在 evaluate.py 中设置：
+    set_random_seed(enable=True, seed=1997125078)
+
+================================================================================
+BasicAgentProhe和NewAgent对打120
+
